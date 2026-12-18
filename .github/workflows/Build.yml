@@ -133,6 +133,11 @@ jobs:
                           android:resource="@xml/widget_info" />
                   </receiver>
 
+                  <!-- Runs favorites and Last: they take longer than a broadcast allows. -->
+                  <service
+                      android:name=".ActionService"
+                      android:exported="false" />
+
                   <!-- Quick Settings tile: toggles power; reachable from the lock screen shade. -->
                   <service
                       android:name=".PowerTile"
@@ -151,9 +156,11 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:minWidth="250dp"
-              android:minHeight="320dp"
+              android:minHeight="400dp"
+              android:minResizeWidth="220dp"
+              android:minResizeHeight="300dp"
               android:targetCellWidth="4"
-              android:targetCellHeight="5"
+              android:targetCellHeight="6"
               android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen|keyguard"
@@ -173,20 +180,124 @@ jobs:
                   <item name="android:minHeight">0dp</item>
                   <item name="android:padding">0dp</item>
               </style>
+              <style name="KeyBig" parent="Key">
+                  <item name="android:textSize">24sp</item>
+              </style>
+              <style name="KeyOk" parent="Key">
+                  <item name="android:background">@drawable/key_ok_bg</item>
+                  <item name="android:textSize">20sp</item>
+                  <item name="android:textStyle">bold</item>
+              </style>
+              <style name="KeyDanger" parent="Key">
+                  <item name="android:background">@drawable/key_danger_bg</item>
+                  <item name="android:textSize">24sp</item>
+              </style>
+              <style name="KeyFlash" parent="Key">
+                  <item name="android:background">@drawable/key_flash_bg</item>
+                  <item name="android:textColor">#1A1A1A</item>
+                  <item name="android:textSize">16sp</item>
+                  <item name="android:textStyle">bold</item>
+              </style>
           </resources>
           RKEOF
           cat > app/src/main/res/drawable/key_bg.xml <<'RKEOF'
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#3A3A4A" />
-              <corners android:radius="14dp" />
-          </shape>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#66668A" />
+                      <corners android:radius="16dp" />
+                      <stroke android:width="1dp" android:color="#66668A" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <gradient android:angle="270" android:startColor="#44445A" android:endColor="#2B2B3C" />
+                      <corners android:radius="16dp" />
+                      <stroke android:width="1dp" android:color="#66668A" />
+                  </shape>
+              </item>
+          </selector>
+          RKEOF
+          cat > app/src/main/res/drawable/key_ok_bg.xml <<'RKEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#B987E6" />
+                      <corners android:radius="28dp" />
+                      <stroke android:width="1dp" android:color="#B987E6" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <gradient android:angle="270" android:startColor="#9A57D1" android:endColor="#6B2F99" />
+                      <corners android:radius="28dp" />
+                      <stroke android:width="1dp" android:color="#B987E6" />
+                  </shape>
+              </item>
+          </selector>
+          RKEOF
+          cat > app/src/main/res/drawable/key_danger_bg.xml <<'RKEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#F08A86" />
+                      <corners android:radius="16dp" />
+                      <stroke android:width="1dp" android:color="#F08A86" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <gradient android:angle="270" android:startColor="#E2605C" android:endColor="#A92B28" />
+                      <corners android:radius="16dp" />
+                      <stroke android:width="1dp" android:color="#F08A86" />
+                  </shape>
+              </item>
+          </selector>
+          RKEOF
+          cat > app/src/main/res/drawable/key_flash_bg.xml <<'RKEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#FFD97A" />
+                      <corners android:radius="16dp" />
+                      <stroke android:width="1dp" android:color="#FFD97A" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <gradient android:angle="270" android:startColor="#FFC233" android:endColor="#E58E00" />
+                      <corners android:radius="16dp" />
+                      <stroke android:width="1dp" android:color="#FFD97A" />
+                  </shape>
+              </item>
+          </selector>
+          RKEOF
+          cat > app/src/main/res/drawable/tile_bg.xml <<'RKEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#55FFFFFF" />
+                      <corners android:radius="14dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#00000000" />
+                      <corners android:radius="14dp" />
+                  </shape>
+              </item>
+          </selector>
           RKEOF
           cat > app/src/main/res/drawable/widget_bg.xml <<'RKEOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#CC1B1B24" />
-              <corners android:radius="24dp" />
+              <gradient android:angle="270" android:startColor="#F01E1E2A" android:endColor="#F0121219" />
+              <corners android:radius="28dp" />
           </shape>
           RKEOF
           cat > app/src/main/res/drawable/ic_power.xml <<'RKEOF'
@@ -220,48 +331,50 @@ jobs:
               android:orientation="vertical"
               android:padding="8dp">
 
-              <!-- Row 1: power, home, back, options -->
               <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-                  <Button android:id="@+id/k_power" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⏻" />
-                  <Button android:id="@+id/k_home" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⌂" />
-                  <Button android:id="@+id/k_back" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="↩" />
-                  <Button android:id="@+id/k_info" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="✱" />
+                  <Button android:id="@+id/k_power" style="@style/KeyDanger" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⏻" />
+                  <Button android:id="@+id/k_home" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⌂" />
+                  <Button android:id="@+id/k_back" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="↩" />
+                  <Button android:id="@+id/k_flash" style="@style/KeyFlash" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⟲ Last" />
               </LinearLayout>
 
-              <!-- Row 2: up -->
-              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-                  <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
-                  <Button android:id="@+id/k_up" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="▲" />
-                  <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.3" android:orientation="horizontal">
+                  <ImageButton android:id="@+id/f0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:padding="0dp" android:scaleType="fitCenter" android:background="@drawable/tile_bg" android:contentDescription="Favorite 1" />
+                  <ImageButton android:id="@+id/f1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:padding="0dp" android:scaleType="fitCenter" android:background="@drawable/tile_bg" android:contentDescription="Favorite 2" />
+                  <ImageButton android:id="@+id/f2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:padding="0dp" android:scaleType="fitCenter" android:background="@drawable/tile_bg" android:contentDescription="Favorite 3" />
+                  <ImageButton android:id="@+id/f3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:padding="0dp" android:scaleType="fitCenter" android:background="@drawable/tile_bg" android:contentDescription="Favorite 4" />
               </LinearLayout>
 
-              <!-- Row 3: left, ok, right -->
-              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-                  <Button android:id="@+id/k_left" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="◀" />
-                  <Button android:id="@+id/k_select" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="OK" />
-                  <Button android:id="@+id/k_right" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="▶" />
-              </LinearLayout>
-
-              <!-- Row 4: down -->
               <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
                   <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
-                  <Button android:id="@+id/k_down" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="▼" />
+                  <Button android:id="@+id/k_up" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="▲" />
                   <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
               </LinearLayout>
 
-              <!-- Row 5: rewind, play/pause, forward, replay -->
               <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-                  <Button android:id="@+id/k_rev" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⏪" />
-                  <Button android:id="@+id/k_play" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⏯" />
-                  <Button android:id="@+id/k_fwd" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⏩" />
-                  <Button android:id="@+id/k_replay" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="↺" />
+                  <Button android:id="@+id/k_left" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="◀" />
+                  <Button android:id="@+id/k_select" style="@style/KeyOk" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="OK" />
+                  <Button android:id="@+id/k_right" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="▶" />
               </LinearLayout>
 
-              <!-- Row 6: volume (works on Roku TVs / devices that support it) -->
+              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                  <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                  <Button android:id="@+id/k_down" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="▼" />
+                  <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+              </LinearLayout>
+
+              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                  <Button android:id="@+id/k_rev" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⏪" />
+                  <Button android:id="@+id/k_play" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⏯" />
+                  <Button android:id="@+id/k_fwd" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="⏩" />
+                  <Button android:id="@+id/k_replay" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="↺" />
+              </LinearLayout>
+
               <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
                   <Button android:id="@+id/k_mute" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="Mute" />
                   <Button android:id="@+id/k_voldown" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="Vol −" />
                   <Button android:id="@+id/k_volup" style="@style/Key" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="Vol +" />
+                  <Button android:id="@+id/k_info" style="@style/KeyBig" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:text="✱" />
               </LinearLayout>
           </LinearLayout>
           RKEOF
@@ -269,6 +382,172 @@ jobs:
       - name: Write Java sources
         run: |
           mkdir -p app/src/main/java/app/rokuremote
+          cat > app/src/main/java/app/rokuremote/Ecp.java <<'RKEOF'
+          package app.rokuremote;
+
+          import android.util.Xml;
+
+          import org.xmlpull.v1.XmlPullParser;
+
+          import java.io.ByteArrayOutputStream;
+          import java.io.IOException;
+          import java.io.InputStream;
+          import java.io.StringReader;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.net.URLEncoder;
+          import java.util.ArrayList;
+          import java.util.List;
+
+          /** Blocking helpers for Roku's External Control Protocol. Never call on the main thread. */
+          final class Ecp {
+              private Ecp() {}
+
+              private static HttpURLConnection open(String host, String method, String path) throws IOException {
+                  HttpURLConnection c = (HttpURLConnection) new URL("http://" + host + ":8060" + path).openConnection();
+                  c.setConnectTimeout(2500);
+                  c.setReadTimeout(4000);
+                  c.setRequestMethod(method);
+                  if (method.equals("POST")) {
+                      c.setDoOutput(true);
+                      c.setFixedLengthStreamingMode(0);
+                  }
+                  return c;
+              }
+
+              static byte[] request(String host, String method, String path) throws IOException {
+                  HttpURLConnection c = open(host, method, path);
+                  try {
+                      int code = c.getResponseCode();
+                      if (code != 200) {
+                          throw new IOException("HTTP " + code + (code == 403
+                                  ? " - on the Roku set Control by mobile apps to Enabled" : ""));
+                      }
+                      InputStream in = c.getInputStream();
+                      ByteArrayOutputStream out = new ByteArrayOutputStream();
+                      byte[] buf = new byte[4096];
+                      int n;
+                      while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                      in.close();
+                      return out.toByteArray();
+                  } finally {
+                      c.disconnect();
+                  }
+              }
+
+              static String text(String host, String path) throws IOException {
+                  return new String(request(host, "GET", path), "UTF-8");
+              }
+
+              static void key(String host, String key) throws IOException {
+                  request(host, "POST", "/keypress/" + key);
+              }
+
+              static void launch(String host, String appId, String contentId, String mediaType) throws IOException {
+                  String q = "";
+                  if (!contentId.isEmpty()) {
+                      q = "?contentId=" + URLEncoder.encode(contentId, "UTF-8");
+                      if (!mediaType.isEmpty()) q += "&mediaType=" + URLEncoder.encode(mediaType, "UTF-8");
+                  }
+                  request(host, "POST", "/launch/" + appId + q);
+              }
+
+              static byte[] icon(String host, String appId) throws IOException {
+                  return request(host, "GET", "/query/icon/" + appId);
+              }
+
+              /** Installed apps as {id, name}. */
+              static List<String[]> apps(String host) throws Exception {
+                  XmlPullParser p = Xml.newPullParser();
+                  p.setInput(new StringReader(text(host, "/query/apps")));
+                  List<String[]> out = new ArrayList<String[]>();
+                  int ev = p.getEventType();
+                  while (ev != XmlPullParser.END_DOCUMENT) {
+                      if (ev == XmlPullParser.START_TAG && p.getName().equals("app")) {
+                          String id = p.getAttributeValue(null, "id");
+                          String name = p.nextText();
+                          if (id != null) out.add(new String[]{id, name});
+                      }
+                      ev = p.next();
+                  }
+                  return out;
+              }
+
+              /** The running app as {id, name}, or null when the Roku is on its home screen. */
+              static String[] activeApp(String host) throws Exception {
+                  XmlPullParser p = Xml.newPullParser();
+                  p.setInput(new StringReader(text(host, "/query/active-app")));
+                  int ev = p.getEventType();
+                  while (ev != XmlPullParser.END_DOCUMENT) {
+                      if (ev == XmlPullParser.START_TAG && p.getName().equals("app")) {
+                          String id = p.getAttributeValue(null, "id");
+                          String name = p.nextText();
+                          if (id == null) return null;
+                          return new String[]{id, name};
+                      }
+                      ev = p.next();
+                  }
+                  return null;
+              }
+
+              static String describe(Exception e) {
+                  String m = e.getMessage();
+                  return m != null ? m : e.getClass().getSimpleName();
+              }
+
+              static void pause(long ms) {
+                  try {
+                      Thread.sleep(ms);
+                  } catch (InterruptedException ignored) {
+                      Thread.currentThread().interrupt();
+                  }
+              }
+
+              /**
+               * Tiny key-sequence language, space separated:
+               *   Select        one key press (any Roku key name)
+               *   Down*3        repeat a key
+               *   w4  w1.5      wait that many seconds
+               *   type:Bluey    type text (use _ for a space)
+               *   link          fire the favorite's deep link at this point
+               */
+              static void runSteps(String host, String steps, String appId, String cid, String mt) throws Exception {
+                  for (String t : steps.trim().split("\\s+")) {
+                      if (t.isEmpty()) continue;
+                      if (t.matches("[wW][0-9]+(\\.[0-9]+)?")) {
+                          pause((long) (Double.parseDouble(t.substring(1)) * 1000));
+                      } else if (t.equalsIgnoreCase("link")) {
+                          if (!cid.isEmpty()) launch(host, appId, cid, mt);
+                      } else if (t.toLowerCase().startsWith("type:")) {
+                          String s = t.substring(5).replace('_', ' ');
+                          for (int i = 0; i < s.length(); i++) {
+                              String enc = URLEncoder.encode(String.valueOf(s.charAt(i)), "UTF-8").replace("+", "%20");
+                              key(host, "Lit_" + enc);
+                              pause(150);
+                          }
+                      } else {
+                          int n = 1;
+                          String k = t;
+                          int star = t.indexOf('*');
+                          if (star > 0) {
+                              k = t.substring(0, star);
+                              try {
+                                  n = Math.max(1, Math.min(20, Integer.parseInt(t.substring(star + 1))));
+                              } catch (NumberFormatException e) {
+                                  n = 1;
+                              }
+                          }
+                          if (!k.matches("[A-Za-z0-9_]+")) continue;
+                          k = Character.toUpperCase(k.charAt(0)) + k.substring(1);
+                          for (int i = 0; i < n; i++) {
+                              key(host, k);
+                              pause(400);
+                          }
+                      }
+                  }
+              }
+          }
+          RKEOF
           cat > app/src/main/java/app/rokuremote/Roku.java <<'RKEOF'
           package app.rokuremote;
 
@@ -279,63 +558,314 @@ jobs:
           import android.os.Looper;
           import android.widget.Toast;
 
-          import java.net.HttpURLConnection;
-          import java.net.URL;
-
-          /** Sends Roku External Control Protocol (ECP) key presses: POST http://host:8060/keypress/KEY */
+          /** Settings storage plus the simple one-key press used by the widget buttons. */
           final class Roku {
               private Roku() {}
 
+              static SharedPreferences prefs(Context c) {
+                  return c.getApplicationContext().getSharedPreferences("roku", Context.MODE_PRIVATE);
+              }
+
               static String host(Context c) {
-                  SharedPreferences p = c.getSharedPreferences("roku", Context.MODE_PRIVATE);
-                  return p.getString("host", "");
+                  return prefs(c).getString("host", "");
               }
 
               static void saveHost(Context c, String host) {
-                  c.getSharedPreferences("roku", Context.MODE_PRIVATE).edit().putString("host", host).apply();
+                  put(c, "host", host);
+              }
+
+              static String get(Context c, String k) {
+                  return prefs(c).getString(k, "");
+              }
+
+              static void put(Context c, String k, String v) {
+                  prefs(c).edit().putString(k, v).apply();
+              }
+
+              /** Remembers the app to flash back to. */
+              static void setPrev(Context c, String id, String name) {
+                  prefs(c).edit().putString("prev_id", id).putString("prev_name", name).apply();
+              }
+
+              static void toast(final Context c, final String msg) {
+                  final Context app = c.getApplicationContext();
+                  new Handler(Looper.getMainLooper()).post(new Runnable() {
+                      @Override public void run() { Toast.makeText(app, msg, Toast.LENGTH_LONG).show(); }
+                  });
               }
 
               /** Fire and forget. pr may be null; if set, it is finished when the request completes. */
               static void press(final Context c, final String key, final BroadcastReceiver.PendingResult pr) {
                   final Context app = c.getApplicationContext();
                   final String host = host(app);
-                  final Handler ui = new Handler(Looper.getMainLooper());
                   if (host.isEmpty()) {
-                      toast(ui, app, "Open Roku Remote and set the Roku IP first");
+                      toast(app, "Open Roku Remote and set the Roku IP first");
                       if (pr != null) pr.finish();
                       return;
                   }
                   new Thread(new Runnable() {
                       @Override public void run() {
-                          String err = null;
-                          HttpURLConnection conn = null;
                           try {
-                              conn = (HttpURLConnection) new URL("http://" + host + ":8060/keypress/" + key).openConnection();
-                              conn.setConnectTimeout(2000);
-                              conn.setReadTimeout(2000);
-                              conn.setRequestMethod("POST");
-                              conn.setDoOutput(true);
-                              conn.setFixedLengthStreamingMode(0);
-                              int code = conn.getResponseCode();
-                              if (code != 200) {
-                                  err = "HTTP " + code + (code == 403
-                                          ? " - on the Roku set Control by mobile apps to Default or Permissive" : "");
-                              }
+                              Ecp.key(host, key);
                           } catch (Exception e) {
-                              err = e.getClass().getSimpleName() + ": " + e.getMessage();
-                          } finally {
-                              if (conn != null) conn.disconnect();
+                              toast(app, "Roku " + host + " - " + Ecp.describe(e));
                           }
-                          if (err != null) toast(ui, app, "Roku " + host + " - " + err);
                           if (pr != null) pr.finish();
                       }
                   }).start();
               }
+          }
+          RKEOF
+          cat > app/src/main/java/app/rokuremote/Favorites.java <<'RKEOF'
+          package app.rokuremote;
 
-              private static void toast(Handler ui, final Context c, final String msg) {
-                  ui.post(new Runnable() {
-                      @Override public void run() { Toast.makeText(c, msg, Toast.LENGTH_LONG).show(); }
-                  });
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
+          import android.graphics.Canvas;
+          import android.graphics.Paint;
+          import android.graphics.RectF;
+          import android.text.TextPaint;
+          import android.text.TextUtils;
+
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.IOException;
+
+          /** Four favorite slots: which app, optional deep link, optional key steps, and a drawn tile. */
+          final class Favorites {
+              private Favorites() {}
+
+              static final int COUNT = 4;
+              private static final String[] FIELDS = {"app", "appname", "name", "cid", "mt", "steps"};
+
+              static final class Fav {
+                  String appId = "", appName = "", name = "", cid = "", mt = "", steps = "";
+              }
+
+              static Fav get(Context c, int i) {
+                  SharedPreferences p = Roku.prefs(c);
+                  String app = p.getString("f" + i + "_app", "");
+                  if (app.isEmpty()) return null;
+                  Fav f = new Fav();
+                  f.appId = app;
+                  f.appName = p.getString("f" + i + "_appname", "");
+                  f.name = p.getString("f" + i + "_name", "");
+                  f.cid = p.getString("f" + i + "_cid", "");
+                  f.mt = p.getString("f" + i + "_mt", "");
+                  f.steps = p.getString("f" + i + "_steps", "");
+                  return f;
+              }
+
+              /** Pass null to clear the slot. */
+              static void put(Context c, int i, Fav f) {
+                  SharedPreferences.Editor e = Roku.prefs(c).edit();
+                  if (f == null) {
+                      for (String k : FIELDS) e.remove("f" + i + "_" + k);
+                  } else {
+                      e.putString("f" + i + "_app", f.appId);
+                      e.putString("f" + i + "_appname", f.appName);
+                      e.putString("f" + i + "_name", f.name);
+                      e.putString("f" + i + "_cid", f.cid);
+                      e.putString("f" + i + "_mt", f.mt);
+                      e.putString("f" + i + "_steps", f.steps);
+                  }
+                  e.apply();
+              }
+
+              static String label(Fav f) {
+                  return !f.name.isEmpty() ? f.name : f.appName;
+              }
+
+              private static File tileFile(Context c, int i) {
+                  return new File(c.getFilesDir(), "fav" + i + ".png");
+              }
+
+              /** Fetches the app icon from the Roku and saves the finished tile. Network: off the main thread. */
+              static void buildTile(Context c, int i, String host) {
+                  Fav f = get(c, i);
+                  File file = tileFile(c, i);
+                  if (f == null) {
+                      file.delete();
+                      return;
+                  }
+                  Bitmap icon = null;
+                  try {
+                      byte[] b = Ecp.icon(host, f.appId);
+                      icon = BitmapFactory.decodeByteArray(b, 0, b.length);
+                  } catch (Exception ignored) {
+                  }
+                  Bitmap tile = draw(icon, label(f));
+                  FileOutputStream out = null;
+                  try {
+                      out = new FileOutputStream(file);
+                      tile.compress(Bitmap.CompressFormat.PNG, 100, out);
+                  } catch (IOException ignored) {
+                  } finally {
+                      if (out != null) {
+                          try {
+                              out.close();
+                          } catch (IOException ignored) {
+                          }
+                      }
+                  }
+              }
+
+              /** The tile for the widget: saved image, or a plain drawn one if none is saved yet. */
+              static Bitmap tile(Context c, int i) {
+                  Fav f = get(c, i);
+                  if (f == null) return draw(null, null);
+                  File file = tileFile(c, i);
+                  if (file.exists()) {
+                      Bitmap b = BitmapFactory.decodeFile(file.getPath());
+                      if (b != null) return b;
+                  }
+                  return draw(null, label(f));
+              }
+
+              /** label == null draws the empty "add a favorite" tile. */
+              private static Bitmap draw(Bitmap icon, String label) {
+                  final int w = 240, h = 150;
+                  Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                  Canvas cv = new Canvas(b);
+                  Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  bg.setColor(label == null ? 0xFF22222E : 0xFF2E2E40);
+                  cv.drawRoundRect(new RectF(0, 0, w, h), 30, 30, bg);
+
+                  TextPaint t = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                  t.setColor(0xFFFFFFFF);
+                  t.setTextAlign(Paint.Align.CENTER);
+
+                  if (label == null) {
+                      t.setColor(0xFF8888A0);
+                      t.setTextSize(64);
+                      cv.drawText("+", w / 2f, 92, t);
+                      t.setTextSize(24);
+                      cv.drawText("Favorite", w / 2f, 130, t);
+                      return b;
+                  }
+
+                  if (icon != null) {
+                      float sc = Math.min((w - 28f) / icon.getWidth(), (h - 54f) / icon.getHeight());
+                      float iw = icon.getWidth() * sc;
+                      float ih = icon.getHeight() * sc;
+                      float left = (w - iw) / 2f;
+                      Paint ip = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+                      cv.drawBitmap(icon, null, new RectF(left, 12f, left + iw, 12f + ih), ip);
+                  }
+                  t.setTextSize(26);
+                  t.setFakeBoldText(true);
+                  String shown = TextUtils.ellipsize(label, t, w - 24, TextUtils.TruncateAt.END).toString();
+                  cv.drawText(shown, w / 2f, h - 16, t);
+                  return b;
+              }
+          }
+          RKEOF
+          cat > app/src/main/java/app/rokuremote/ActionService.java <<'RKEOF'
+          package app.rokuremote;
+
+          import android.app.Service;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.os.IBinder;
+
+          import java.util.concurrent.atomic.AtomicBoolean;
+
+          /** Runs a favorite (launch + steps) or the flashback. Needs more than a broadcast's few seconds. */
+          public class ActionService extends Service {
+              static final String EXTRA_SLOT = "slot"; // 0..3 favorite, -1 flashback
+              private static final AtomicBoolean BUSY = new AtomicBoolean(false);
+
+              @Override
+              public IBinder onBind(Intent intent) {
+                  return null;
+              }
+
+              @Override
+              public int onStartCommand(Intent intent, int flags, final int startId) {
+                  final int slot = intent == null ? -2 : intent.getIntExtra(EXTRA_SLOT, -2);
+                  final Context app = getApplicationContext();
+                  if (slot < -1) {
+                      stopSelf(startId);
+                      return START_NOT_STICKY;
+                  }
+                  if (!BUSY.compareAndSet(false, true)) {
+                      Roku.toast(app, "Still switching...");
+                      stopSelf(startId);
+                      return START_NOT_STICKY;
+                  }
+                  new Thread(new Runnable() {
+                      @Override public void run() {
+                          try {
+                              String host = Roku.host(app);
+                              if (host.isEmpty()) {
+                                  Roku.toast(app, "Open Roku Remote and set the Roku IP first");
+                                  return;
+                              }
+                              if (slot == -1) flashback(app, host);
+                              else favorite(app, host, slot);
+                          } catch (Exception e) {
+                              Roku.toast(app, "Roku - " + Ecp.describe(e));
+                          } finally {
+                              BUSY.set(false);
+                              stopSelf(startId);
+                          }
+                      }
+                  }).start();
+                  return START_NOT_STICKY;
+              }
+
+              private static void favorite(Context c, String host, int slot) throws Exception {
+                  Favorites.Fav f = Favorites.get(c, slot);
+                  if (f == null) return;
+
+                  // Remember what was playing so Last can come back to it.
+                  String[] cur = Ecp.activeApp(host);
+                  if (cur != null && !cur[0].equals(f.appId)) Roku.setPrev(c, cur[0], cur[1]);
+
+                  boolean linkInSteps = (" " + f.steps.toLowerCase() + " ").contains(" link ");
+                  if (!f.cid.isEmpty() && !linkInSteps) Ecp.launch(host, f.appId, f.cid, f.mt);
+                  else Ecp.launch(host, f.appId, "", "");
+
+                  if (!f.steps.isEmpty()) {
+                      waitFor(host, f.appId, 15000);
+                      Ecp.pause(3000);
+                      Ecp.runSteps(host, f.steps, f.appId, f.cid, f.mt);
+                  }
+              }
+
+              private static void flashback(Context c, String host) throws Exception {
+                  String pid = Roku.get(c, "prev_id");
+                  if (pid.isEmpty()) {
+                      Roku.toast(c, "Nothing to go back to yet - open a favorite first");
+                      return;
+                  }
+                  String pname = Roku.get(c, "prev_name");
+                  String[] cur = Ecp.activeApp(host);
+                  Ecp.launch(host, pid, "", "");
+                  // Swap, so pressing Last again goes back to where you just were.
+                  if (cur != null && !cur[0].equals(pid)) Roku.setPrev(c, cur[0], cur[1]);
+                  Roku.toast(c, "Back to " + (pname.isEmpty() ? "last app" : pname));
+
+                  String steps = Roku.get(c, "fb_steps");
+                  if (!steps.isEmpty()) {
+                      waitFor(host, pid, 15000);
+                      Ecp.pause(3000);
+                      Ecp.runSteps(host, steps, pid, "", "");
+                  }
+              }
+
+              private static void waitFor(String host, String appId, long ms) {
+                  long end = System.currentTimeMillis() + ms;
+                  while (System.currentTimeMillis() < end) {
+                      try {
+                          String[] a = Ecp.activeApp(host);
+                          if (a != null && a[0].equals(appId)) return;
+                      } catch (Exception ignored) {
+                      }
+                      Ecp.pause(700);
+                  }
               }
           }
           RKEOF
@@ -345,6 +875,7 @@ jobs:
           import android.app.PendingIntent;
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
           import android.widget.RemoteViews;
@@ -354,29 +885,54 @@ jobs:
 
               // Button ids and the Roku ECP key each one sends (same order).
               private static final int[] IDS = {
-                      R.id.k_power, R.id.k_home, R.id.k_back, R.id.k_info,
+                      R.id.k_power, R.id.k_home, R.id.k_back,
                       R.id.k_up, R.id.k_left, R.id.k_select, R.id.k_right, R.id.k_down,
                       R.id.k_rev, R.id.k_play, R.id.k_fwd, R.id.k_replay,
-                      R.id.k_mute, R.id.k_voldown, R.id.k_volup
+                      R.id.k_mute, R.id.k_voldown, R.id.k_volup, R.id.k_info
               };
               private static final String[] KEYS = {
-                      "Power", "Home", "Back", "Info",
+                      "Power", "Home", "Back",
                       "Up", "Left", "Select", "Right", "Down",
                       "Rev", "Play", "Fwd", "InstantReplay",
-                      "VolumeMute", "VolumeDown", "VolumeUp"
+                      "VolumeMute", "VolumeDown", "VolumeUp", "Info"
               };
+              private static final int[] FAV_IDS = {R.id.f0, R.id.f1, R.id.f2, R.id.f3};
 
               static void render(Context ctx, AppWidgetManager mgr, int[] widgetIds) {
                   RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget);
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+
                   for (int i = 0; i < IDS.length; i++) {
                       Intent in = new Intent(ctx, RemoteWidget.class)
                               .setAction(ACTION)
                               .putExtra("key", KEYS[i]);
-                      PendingIntent pi = PendingIntent.getBroadcast(
-                              ctx, i, in, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                      rv.setOnClickPendingIntent(IDS[i], pi);
+                      rv.setOnClickPendingIntent(IDS[i], PendingIntent.getBroadcast(ctx, i, in, flags));
+                  }
+
+                  // Last (flashback)
+                  Intent flash = new Intent(ctx, ActionService.class).putExtra(ActionService.EXTRA_SLOT, -1);
+                  rv.setOnClickPendingIntent(R.id.k_flash, PendingIntent.getService(ctx, 90, flash, flags));
+
+                  // Favorites: a set slot runs its favorite; an empty slot opens settings.
+                  for (int i = 0; i < Favorites.COUNT; i++) {
+                      rv.setImageViewBitmap(FAV_IDS[i], Favorites.tile(ctx, i));
+                      PendingIntent pi;
+                      if (Favorites.get(ctx, i) != null) {
+                          Intent s = new Intent(ctx, ActionService.class).putExtra(ActionService.EXTRA_SLOT, i);
+                          pi = PendingIntent.getService(ctx, 100 + i, s, flags);
+                      } else {
+                          Intent a = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          pi = PendingIntent.getActivity(ctx, 200 + i, a, flags);
+                      }
+                      rv.setOnClickPendingIntent(FAV_IDS[i], pi);
                   }
                   mgr.updateAppWidget(widgetIds, rv);
+              }
+
+              static void refreshAll(Context ctx) {
+                  AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+                  int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, RemoteWidget.class));
+                  if (ids.length > 0) render(ctx, mgr, ids);
               }
 
               @Override
@@ -420,19 +976,37 @@ jobs:
 
           import android.app.Activity;
           import android.appwidget.AppWidgetManager;
+          import android.content.Context;
           import android.content.Intent;
           import android.os.Bundle;
           import android.text.InputType;
           import android.view.View;
+          import android.widget.AdapterView;
+          import android.widget.ArrayAdapter;
           import android.widget.Button;
           import android.widget.EditText;
           import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.Spinner;
           import android.widget.TextView;
           import android.widget.Toast;
 
-          /** One field: the Roku's IP. Also acts as the widget's setup screen. */
+          import java.util.ArrayList;
+          import java.util.Collections;
+          import java.util.Comparator;
+          import java.util.List;
+
+          /** Settings: Roku IP, flashback keys, four favorites. Also the widget's setup screen. */
           public class MainActivity extends Activity {
               private int widgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+              private EditText ip, fbSteps;
+              private final Spinner[] spin = new Spinner[Favorites.COUNT];
+              private final EditText[] name = new EditText[Favorites.COUNT];
+              private final EditText[] cid = new EditText[Favorites.COUNT];
+              private final EditText[] mt = new EditText[Favorites.COUNT];
+              private final EditText[] steps = new EditText[Favorites.COUNT];
+              private final String[] sel = new String[Favorites.COUNT];
+              private List<String[]> apps = new ArrayList<String[]>(); // {id, name}; index 0 is "(none)"
 
               @Override
               protected void onCreate(Bundle b) {
@@ -451,53 +1025,197 @@ jobs:
                       return;
                   }
 
-                  int p = (int) (24 * getResources().getDisplayMetrics().density);
+                  buildUi();
+                  if (!Roku.host(this).isEmpty()) loadApps();
+              }
+
+              private void buildUi() {
+                  ScrollView sv = new ScrollView(this);
                   LinearLayout root = new LinearLayout(this);
                   root.setOrientation(LinearLayout.VERTICAL);
-                  root.setPadding(p, p * 2, p, p);
+                  root.setPadding(dp(16), dp(32), dp(16), dp(48));
+                  sv.addView(root);
 
-                  TextView label = new TextView(this);
-                  label.setText("Roku IP address (Settings > Network > About on the Roku)");
-                  root.addView(label);
-
-                  final EditText ip = new EditText(this);
-                  ip.setHint("192.168.1.50");
-                  ip.setInputType(InputType.TYPE_CLASS_TEXT);
-                  ip.setText(Roku.host(this));
+                  root.addView(header("Roku"));
+                  root.addView(label("IP address (Roku: Settings > Network > About)"));
+                  ip = edit("192.168.1.50", Roku.host(this));
                   root.addView(ip);
 
-                  Button save = new Button(this);
-                  save.setText("Save");
-                  root.addView(save);
+                  LinearLayout row = new LinearLayout(this);
+                  row.setOrientation(LinearLayout.HORIZONTAL);
+                  Button load = button("Load apps");
+                  Button test = button("Test");
+                  Button save = button("Save");
+                  row.addView(load, weighted());
+                  row.addView(test, weighted());
+                  row.addView(save, weighted());
+                  root.addView(row);
 
-                  Button test = new Button(this);
-                  test.setText("Test (sends Home)");
-                  root.addView(test);
+                  root.addView(header("Last (flashback)"));
+                  root.addView(label("Optional keys to press after Last relaunches the app, e.g. w4 Select"));
+                  fbSteps = edit("w4 Select", Roku.get(this, "fb_steps"));
+                  root.addView(fbSteps);
 
-                  save.setOnClickListener(new View.OnClickListener() {
+                  apps.add(new String[]{"", "(none)"});
+                  for (int i = 0; i < Favorites.COUNT; i++) {
+                      Favorites.Fav f = Favorites.get(this, i);
+                      sel[i] = f == null ? "" : f.appId;
+                      if (f != null && indexOf(f.appId) < 0) {
+                          apps.add(new String[]{f.appId, f.appName.isEmpty() ? f.appId : f.appName});
+                      }
+                  }
+
+                  for (int i = 0; i < Favorites.COUNT; i++) {
+                      final int idx = i;
+                      Favorites.Fav f = Favorites.get(this, i);
+                      root.addView(header("Favorite " + (i + 1)));
+
+                      spin[i] = new Spinner(this);
+                      spin[i].setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                          @Override public void onItemSelected(AdapterView<?> parent, View v, int pos, long id) {
+                              if (pos >= 0 && pos < apps.size()) sel[idx] = apps.get(pos)[0];
+                          }
+                          @Override public void onNothingSelected(AdapterView<?> parent) {}
+                      });
+                      root.addView(spin[i]);
+
+                      name[i] = edit("Label, e.g. Bluey", f == null ? "" : f.name);
+                      cid[i] = edit("Deep link content ID (optional)", f == null ? "" : f.cid);
+                      mt[i] = edit("Media type, e.g. series (optional)", f == null ? "" : f.mt);
+                      steps[i] = edit("Keys after launch, e.g. w5 Right*2 Select w4 link", f == null ? "" : f.steps);
+                      root.addView(name[i]);
+                      root.addView(cid[i]);
+                      root.addView(mt[i]);
+                      root.addView(steps[i]);
+                  }
+                  fillSpinners();
+
+                  TextView help = label("Keys: any Roku key name (Up Down Left Right Select Back Home Play ...). "
+                          + "w3 waits 3 seconds. Down*2 repeats a key. type:Peppa_Pig types text (_ is a space). "
+                          + "link fires the deep link at that point; with no link in the keys, the deep link "
+                          + "is used to launch the app. Tip: use Left*6 first so profile pickers start at profile 1.");
+                  root.addView(help);
+
+                  load.setOnClickListener(new View.OnClickListener() {
+                      @Override public void onClick(View v) { loadApps(); }
+                  });
+                  test.setOnClickListener(new View.OnClickListener() {
                       @Override public void onClick(View v) {
                           String h = clean(ip.getText().toString());
                           if (h.isEmpty()) {
-                              Toast.makeText(MainActivity.this, "Enter an IP address", Toast.LENGTH_SHORT).show();
+                              toast("Enter an IP address");
                               return;
                           }
                           Roku.saveHost(MainActivity.this, h);
-                          if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                              finishSetup();
-                          } else {
-                              Toast.makeText(MainActivity.this, "Saved", Toast.LENGTH_SHORT).show();
-                          }
-                      }
-                  });
-
-                  test.setOnClickListener(new View.OnClickListener() {
-                      @Override public void onClick(View v) {
-                          Roku.saveHost(MainActivity.this, clean(ip.getText().toString()));
                           Roku.press(MainActivity.this, "Home", null);
                       }
                   });
+                  save.setOnClickListener(new View.OnClickListener() {
+                      @Override public void onClick(View v) { save(); }
+                  });
 
-                  setContentView(root);
+                  setContentView(sv);
+              }
+
+              private void loadApps() {
+                  final String host = clean(ip.getText().toString());
+                  if (host.isEmpty()) {
+                      toast("Enter an IP address");
+                      return;
+                  }
+                  Roku.saveHost(this, host);
+                  new Thread(new Runnable() {
+                      @Override public void run() {
+                          try {
+                              final List<String[]> got = Ecp.apps(host);
+                              Collections.sort(got, new Comparator<String[]>() {
+                                  @Override public int compare(String[] a, String[] b) {
+                                      return a[1].compareToIgnoreCase(b[1]);
+                                  }
+                              });
+                              runOnUiThread(new Runnable() {
+                                  @Override public void run() {
+                                      List<String[]> all = new ArrayList<String[]>();
+                                      all.add(new String[]{"", "(none)"});
+                                      all.addAll(got);
+                                      apps = all;
+                                      fillSpinners();
+                                  }
+                              });
+                          } catch (Exception e) {
+                              Roku.toast(MainActivity.this, "Could not load apps - " + Ecp.describe(e));
+                          }
+                      }
+                  }).start();
+              }
+
+              private void fillSpinners() {
+                  List<String> names = new ArrayList<String>();
+                  for (String[] a : apps) names.add(a[1]);
+                  for (int i = 0; i < Favorites.COUNT; i++) {
+                      String want = sel[i];
+                      spin[i].setAdapter(new ArrayAdapter<String>(this,
+                              android.R.layout.simple_spinner_dropdown_item, names));
+                      int pos = Math.max(0, indexOf(want));
+                      spin[i].setSelection(pos);
+                      sel[i] = apps.get(pos)[0];
+                  }
+              }
+
+              private int indexOf(String id) {
+                  for (int k = 0; k < apps.size(); k++) {
+                      if (apps.get(k)[0].equals(id)) return k;
+                  }
+                  return -1;
+              }
+
+              private void save() {
+                  final String h = clean(ip.getText().toString());
+                  if (h.isEmpty()) {
+                      toast("Enter an IP address");
+                      return;
+                  }
+                  Roku.saveHost(this, h);
+                  Roku.put(this, "fb_steps", norm(fbSteps.getText().toString()));
+
+                  for (int i = 0; i < Favorites.COUNT; i++) {
+                      String id = sel[i] == null ? "" : sel[i];
+                      if (id.isEmpty()) {
+                          Favorites.put(this, i, null);
+                          continue;
+                      }
+                      Favorites.Fav f = new Favorites.Fav();
+                      f.appId = id;
+                      int k = indexOf(id);
+                      f.appName = k >= 0 ? apps.get(k)[1] : id;
+                      f.name = name[i].getText().toString().trim();
+                      f.cid = cid[i].getText().toString().trim();
+                      f.mt = mt[i].getText().toString().trim();
+                      f.steps = norm(steps[i].getText().toString());
+                      Favorites.put(this, i, f);
+                  }
+
+                  toast("Saving...");
+                  final Context app = getApplicationContext();
+                  new Thread(new Runnable() {
+                      @Override public void run() {
+                          for (int i = 0; i < Favorites.COUNT; i++) Favorites.buildTile(app, i, h);
+                          RemoteWidget.refreshAll(app);
+                          runOnUiThread(new Runnable() {
+                              @Override public void run() {
+                                  if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) finishSetup();
+                                  else toast("Saved");
+                              }
+                          });
+                      }
+                  }).start();
+              }
+
+              private void finishSetup() {
+                  // A widget with a setup screen is not drawn until the app draws it once.
+                  RemoteWidget.render(this, AppWidgetManager.getInstance(this), new int[]{widgetId});
+                  setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId));
+                  finish();
               }
 
               private static String clean(String s) {
@@ -509,11 +1227,50 @@ jobs:
                   return s;
               }
 
-              private void finishSetup() {
-                  // A widget with a setup screen is not drawn until the app draws it once.
-                  RemoteWidget.render(this, AppWidgetManager.getInstance(this), new int[]{widgetId});
-                  setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId));
-                  finish();
+              private static String norm(String s) {
+                  return s.trim().replaceAll("\\s+", " ");
+              }
+
+              private void toast(String m) {
+                  Toast.makeText(this, m, Toast.LENGTH_SHORT).show();
+              }
+
+              private int dp(int v) {
+                  return (int) (v * getResources().getDisplayMetrics().density);
+              }
+
+              private TextView header(String t) {
+                  TextView v = new TextView(this);
+                  v.setText(t);
+                  v.setTextSize(18);
+                  v.setPadding(0, dp(24), 0, dp(4));
+                  return v;
+              }
+
+              private TextView label(String t) {
+                  TextView v = new TextView(this);
+                  v.setText(t);
+                  v.setTextSize(12);
+                  return v;
+              }
+
+              private EditText edit(String hint, String value) {
+                  EditText e = new EditText(this);
+                  e.setHint(hint);
+                  e.setText(value);
+                  e.setSingleLine(true);
+                  e.setInputType(InputType.TYPE_CLASS_TEXT);
+                  return e;
+              }
+
+              private Button button(String t) {
+                  Button b = new Button(this);
+                  b.setText(t);
+                  return b;
+              }
+
+              private LinearLayout.LayoutParams weighted() {
+                  return new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
               }
           }
           RKEOF
