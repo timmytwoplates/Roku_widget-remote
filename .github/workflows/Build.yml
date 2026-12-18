@@ -307,7 +307,7 @@ jobs:
                   }
                   new Thread(new Runnable() {
                       @Override public void run() {
-                          boolean ok = false;
+                          String err = null;
                           HttpURLConnection conn = null;
                           try {
                               conn = (HttpURLConnection) new URL("http://" + host + ":8060/keypress/" + key).openConnection();
@@ -316,12 +316,17 @@ jobs:
                               conn.setRequestMethod("POST");
                               conn.setDoOutput(true);
                               conn.setFixedLengthStreamingMode(0);
-                              ok = conn.getResponseCode() == 200;
-                          } catch (Exception ignored) {
+                              int code = conn.getResponseCode();
+                              if (code != 200) {
+                                  err = "HTTP " + code + (code == 403
+                                          ? " - on the Roku set Control by mobile apps to Default or Permissive" : "");
+                              }
+                          } catch (Exception e) {
+                              err = e.getClass().getSimpleName() + ": " + e.getMessage();
                           } finally {
                               if (conn != null) conn.disconnect();
                           }
-                          if (!ok) toast(ui, app, "Roku not reachable");
+                          if (err != null) toast(ui, app, "Roku " + host + " - " + err);
                           if (pr != null) pr.finish();
                       }
                   }).start();
@@ -329,7 +334,7 @@ jobs:
 
               private static void toast(Handler ui, final Context c, final String msg) {
                   ui.post(new Runnable() {
-                      @Override public void run() { Toast.makeText(c, msg, Toast.LENGTH_SHORT).show(); }
+                      @Override public void run() { Toast.makeText(c, msg, Toast.LENGTH_LONG).show(); }
                   });
               }
           }
